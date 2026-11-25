@@ -74,6 +74,16 @@ function Arrow() {
   );
 }
 
+function Download() {
+  return (
+    <svg viewBox="0 0 24 24">
+      <path d="M12 4v11" />
+      <path d="m7 11 5 5 5-5" />
+      <path d="M5 20h14" />
+    </svg>
+  );
+}
+
 export default function Portfolio() {
   const rootRef = useRef(null);
   const revealedRef = useRef(new Set());
@@ -247,10 +257,21 @@ export default function Portfolio() {
                 <svg viewBox="0 0 24 24"><path d="M6.5 3.5h3L11 8l-2 1.5a12 12 0 0 0 5.5 5.5L16 13l4.5 1.5v3A2 2 0 0 1 18.5 20 16 16 0 0 1 4 5.5a2 2 0 0 1 2.5-2z" /></svg>
               </a>
             </div>
-            <a href="#contact" className="btn btn--primary btn--block">
-              Let&apos;s talk
-              <Arrow />
-            </a>
+            <div className="profile__actions">
+              <a href="#contact" className="btn btn--primary btn--block">
+                Let&apos;s talk
+                <Arrow />
+              </a>
+              <a
+                href="/Zain-Ul-Islam-Zia-Resume.pdf"
+                className="btn btn--outline btn--block"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Resume
+                <Download />
+              </a>
+            </div>
           </div>
         </aside>
 
@@ -450,7 +471,10 @@ export default function Portfolio() {
 
           <footer className="footer">
             <span>© {year} Zain Ul Islam Zia</span>
-            <a href="#home" className="footer__top">Back to top ↑</a>
+            <span className="footer__links">
+              <a href="/Zain-Ul-Islam-Zia-Resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+              <a href="#home" className="footer__top">Back to top ↑</a>
+            </span>
           </footer>
         </main>
       </div>
