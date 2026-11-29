@@ -5,15 +5,27 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 const STAT_TARGETS = { years: 3, products: 10, success: 100 };
 const SECTIONS = ["home", "projects", "experience", "tools", "education", "contact"];
 
+const FOCUS = [
+  "REST APIs",
+  "Microservices",
+  "Event-driven",
+  "System design",
+  "Multi-tenancy",
+  "RBAC",
+  "mTLS",
+  "OpenAPI",
+  "RAG",
+  "Vector databases",
+];
+
 const SKILL_GROUPS = [
   {
-    title: "Backend",
+    title: "Languages",
     items: [
-      { name: "Node.js", detail: "Backend runtime", color: "#5fa04e", icon: "nodedotjs/5FA04E" },
+      { name: "JavaScript", detail: "Application language", color: "#f7df1e", icon: "javascript/F7DF1E" },
       { name: "TypeScript", detail: "Typed JavaScript", color: "#3178c6", icon: "typescript/3178C6" },
-      { name: "NestJS", detail: "Backend framework", color: "#e0234e", icon: "nestjs/E0234E" },
-      { name: "Express", detail: "HTTP framework", color: "#ffffff", icon: "express/FFFFFF" },
-      { name: "Fastify", detail: "Fast HTTP framework", color: "#ffffff", icon: "fastify/FFFFFF" },
+      { name: "Python", detail: "APIs and services", color: "#3776ab", icon: "python/3776AB" },
+      { name: "SQL", detail: "Queries and schema", color: "#4169e1", mark: "SQL" },
     ],
   },
   {
@@ -24,12 +36,27 @@ const SKILL_GROUPS = [
     ],
   },
   {
+    title: "Backend",
+    items: [
+      { name: "Node.js", detail: "Backend runtime", color: "#5fa04e", icon: "nodedotjs/5FA04E" },
+      { name: "Bun", detail: "JavaScript runtime", color: "#fbf0df", icon: "bun/FFFFFF" },
+      { name: "Express", detail: "HTTP framework", color: "#ffffff", icon: "express/FFFFFF" },
+      { name: "NestJS", detail: "Backend framework", color: "#e0234e", icon: "nestjs/E0234E" },
+      { name: "Fastify", detail: "Fast HTTP framework", color: "#ffffff", icon: "fastify/FFFFFF" },
+      { name: "FastAPI", detail: "Python APIs", color: "#009688", icon: "fastapi/009688" },
+      { name: "Pydantic", detail: "Data validation", color: "#e92063", icon: "pydantic/E92063" },
+      { name: "Celery", detail: "Background jobs", color: "#37814a", icon: "celery/37814A" },
+      { name: "OpenAPI", detail: "API documentation", color: "#85ea2d", icon: "swagger/85EA2D" },
+    ],
+  },
+  {
     title: "Data",
     items: [
-      { name: "MongoDB", detail: "Document database", color: "#47a248", icon: "mongodb/47A248" },
       { name: "PostgreSQL", detail: "Relational database", color: "#4169e1", icon: "postgresql/4169E1" },
+      { name: "MongoDB", detail: "Document database", color: "#47a248", icon: "mongodb/47A248" },
       { name: "MySQL", detail: "Relational database", color: "#4479a1", icon: "mysql/4479A1" },
       { name: "Redis", detail: "Cache and queues", color: "#ff4438", icon: "redis/FF4438" },
+      { name: "Drizzle", detail: "TypeScript ORM", color: "#c5f74f", icon: "drizzle/C5F74F" },
       { name: "Firebase", detail: "Auth and notifications", color: "#ffca28", icon: "firebase/FFCA28" },
     ],
   },
@@ -46,8 +73,10 @@ const SKILL_GROUPS = [
     title: "Cloud & delivery",
     items: [
       { name: "Docker", detail: "Containers", color: "#2496ed", icon: "docker/2496ED" },
-      { name: "Nginx", detail: "Reverse proxy", color: "#009639", icon: "nginx/009639" },
       { name: "AWS", detail: "EC2 and S3", color: "#ff9900", src: "/icons/aws.svg" },
+      { name: "MinIO", detail: "S3-compatible storage", color: "#c72e49", icon: "minio/C72E49" },
+      { name: "Nginx", detail: "Reverse proxy", color: "#009639", icon: "nginx/009639" },
+      { name: "Linux", detail: "Server environment", color: "#fcc624", icon: "linux/FCC624" },
       { name: "PM2", detail: "Process manager", color: "#2b037a", icon: "pm2/2B037A" },
       { name: "GitHub Actions", detail: "CI/CD", color: "#2088ff", icon: "githubactions/2088FF" },
       { name: "Jenkins", detail: "CI pipelines", color: "#d24939", icon: "jenkins/D24939" },
@@ -61,8 +90,140 @@ const SKILL_GROUPS = [
       { name: "Stripe", detail: "Payments", color: "#635bff", icon: "stripe/635BFF" },
       { name: "RevenueCat", detail: "Subscriptions", color: "#f2545b", icon: "revenuecat/F2545B" },
       { name: "JWT", detail: "Auth tokens", color: "#ffffff", icon: "jsonwebtokens/FFFFFF" },
-      { name: "OAuth", detail: "Sign-in", color: "#ffffff", src: "/icons/oauth.svg" },
+      { name: "OAuth", detail: "Google and Apple sign-in", color: "#ffffff", src: "/icons/oauth.svg" },
     ],
+  },
+  {
+    title: "Testing",
+    items: [
+      { name: "Jest", detail: "Unit tests", color: "#c21325", icon: "jest/C21325" },
+      { name: "Vitest", detail: "Unit tests", color: "#6e9f18", icon: "vitest/6E9F18" },
+      { name: "Playwright", detail: "End-to-end tests", color: "#2ead33", mark: "Pw" },
+      { name: "Pytest", detail: "Python tests", color: "#0a9edc", icon: "pytest/0A9EDC" },
+    ],
+  },
+  {
+    title: "Vision & ML",
+    items: [
+      { name: "MediaPipe", detail: "Face landmarks", color: "#00a4a6", icon: "mediapipe/00A4A6" },
+      { name: "OpenCV", detail: "Image processing", color: "#5c3ee8", icon: "opencv/5C3EE8" },
+      { name: "NumPy", detail: "Numerical computing", color: "#013243", icon: "numpy/013243" },
+      { name: "SciPy", detail: "Signal processing", color: "#8caae6", icon: "scipy/8CAAE6" },
+      { name: "LightGBM", detail: "Wellness models", color: "#7cb342", mark: "LG" },
+      { name: "XGBoost", detail: "Wellness models", color: "#e8772e", mark: "XG" },
+    ],
+  },
+  {
+    title: "AI",
+    items: [
+      { name: "OpenAI", detail: "LLM APIs", color: "#10a37f", mark: "AI" },
+      { name: "Claude", detail: "Anthropic APIs", color: "#d97757", icon: "claude/D97757" },
+      { name: "Gemini", detail: "Google LLM APIs", color: "#8e75b2", icon: "googlegemini/8E75B2" },
+      { name: "Cursor", detail: "AI-assisted engineering", color: "#ffffff", icon: "cursor/FFFFFF" },
+    ],
+  },
+];
+
+const PROJECTS = [
+  {
+    name: "ownMDM",
+    href: "https://ownmdm.com/",
+    image: "/projects/ownmdm.jpg",
+    alt: "ownMDM homepage",
+    kicker: "Mac MDM · Sep 2026 — Present",
+    summary: "Self-hosted, multi-tenant Mac management for inventory, compliance, and software distribution.",
+    points: [
+      "REST APIs for device inventory, compliance policies, and software distribution",
+      "Celery and Redis jobs for deployments, compliance checks, and macOS upgrades",
+      "Tenant isolation and role-based access on PostgreSQL",
+    ],
+    stack: ["Python", "FastAPI", "Celery", "Redis", "PostgreSQL", "Docker"],
+  },
+  {
+    name: "Vacuul",
+    kicker: "Wellness & biomarkers · Apr 2026 — Sep 2026",
+    summary: "Wellness platform plus a face-scan service for heart rate, HRV, and fitness, stress, and sleep scores.",
+    points: [
+      "Moved 1,500+ users from Firebase and Firestore onto Bun, Fastify, PostgreSQL, and Drizzle",
+      "JWT auth with Google and Apple sign-in, OTP, and roles for the app, admin, and kiosks",
+      "MQTT with mutual TLS for live machine telemetry, and a FastAPI face-scan service using MediaPipe and OpenCV",
+    ],
+    stack: ["TypeScript", "Bun", "Fastify", "FastAPI", "PostgreSQL", "MQTT", "MediaPipe"],
+    visual: "vacuul",
+  },
+  {
+    name: "Foori",
+    href: "https://foori.pk/",
+    image: "/projects/foori.jpg",
+    alt: "Foori homepage",
+    kicker: "Food ordering · Sep 2025 — Present",
+    summary: "Multi-tenant food ordering with live order sync across vendors on one platform.",
+    points: [
+      "Event-driven services shaped for high-concurrency ordering",
+      "Real-time order sync on Socket.IO, Redis, and Kafka, handling 70+ orders a day",
+      "Tenant isolation so 100+ vendors operate independently",
+    ],
+    stack: ["Node.js", "React", "Next.js", "Kafka", "Redis", "Socket.IO"],
+  },
+  {
+    name: "DEX Remit",
+    href: "https://dexremit.com",
+    image: "/projects/dexremit.jpg",
+    alt: "DEX Remit homepage",
+    kicker: "Cross-border payments · Feb 2024 — Present",
+    summary: "Money transfer across Pakistan, India, the Philippines, and African corridors.",
+    points: [
+      "Banking and payment APIs with compliant handling of financial data",
+      "Retries and error handling that cut payment failures by 35%",
+      "Structured logging, monitoring, and Sentry that cut incident time by 40%",
+    ],
+    stack: ["Node.js", "TypeScript", "PostgreSQL", "Sentry"],
+  },
+  {
+    name: "Alowaa",
+    href: "https://www.linkedin.com/company/alowaa",
+    kicker: "Social events · May 2024 — Aug 2025",
+    summary: "A social network for discovering events and meeting people through activities.",
+    points: [
+      "Event discovery and RSVP connecting people through meetups worldwide",
+      "REST APIs and live communication with Socket.IO",
+      "Stripe for event payments, Firebase push notifications, and SendGrid email",
+    ],
+    stack: ["MongoDB", "Express", "React", "Node.js", "Stripe"],
+    visual: "alowaa",
+  },
+  {
+    name: "Tour & Hotel Reservations",
+    kicker: "Final year project · 2024",
+    summary: "A reservation system for tours and hotels, built as a computer science final year project.",
+    points: [
+      "Live availability for tours and hotel rooms",
+      "Secure payments on confirmed bookings",
+      "Notifications when a reservation changes",
+    ],
+    stack: ["Availability", "Payments", "Notifications"],
+    visual: "stay",
+  },
+];
+
+const ROLES = [
+  {
+    href: "https://ownmdm.com/",
+    title: "Full Stack Developer · ownMDM",
+    badge: "Part-time",
+    text: "Backend services and the admin portal for a self-hosted Mac MDM product. I work with the product team on architecture, feature planning, and Docker releases.",
+    site: "ownmdm.com",
+    date: "Sep 2026 — Present",
+    tags: ["Python", "FastAPI", "Celery", "PostgreSQL", "Docker"],
+  },
+  {
+    href: "https://devsoul.net/",
+    title: "Full Stack Developer · Devsoul Technologies",
+    badge: "Lead",
+    text: "Lead on fintech, food delivery, and social products, from schema design through production. I mentor the team, run technical planning and code reviews, and ship on AWS with Docker, PM2, Nginx, and GitHub Actions.",
+    site: "devsoul.net",
+    date: "Oct 2023 — Present",
+    tags: ["Node.js", "TypeScript", "Kafka", "AWS", "CI/CD"],
   },
 ];
 
@@ -81,6 +242,112 @@ function Download() {
       <path d="m7 11 5 5 5-5" />
       <path d="M5 20h14" />
     </svg>
+  );
+}
+
+function BrandIcon({ tool }) {
+  const [failed, setFailed] = useState(false);
+  const src = tool.src || (tool.icon ? `https://cdn.simpleicons.org/${tool.icon}` : "");
+
+  if (!src || failed) {
+    return <span className="tool__mono">{tool.mark || tool.name.slice(0, 2)}</span>;
+  }
+
+  return <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
+}
+
+function ProjectVisual({ id }) {
+  if (id === "vacuul") {
+    return (
+      <div className="visual visual--vacuul">
+        <div className="visual__top">
+          <span>Face scan</span>
+          <span>Sample readout</span>
+        </div>
+        <svg className="pulse" viewBox="0 0 640 90" aria-hidden="true">
+          <path d="M0 58 H90 L112 58 L132 18 L156 78 L176 58 H250 L272 58 L294 28 L314 74 L334 58 H430 L452 58 L472 14 L496 80 L516 58 H640" />
+        </svg>
+        <div className="scores">
+          <div><b>72</b><span>Fitness</span></div>
+          <div><b>38</b><span>Stress</span></div>
+          <div><b>81</b><span>Sleep</span></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (id === "stay") {
+    return (
+      <div className="visual visual--stay">
+        <div className="visual__top">
+          <span>Reservation</span>
+          <span>Live availability</span>
+        </div>
+        <div className="ticket">
+          <div>
+            <strong>Old City suite</strong>
+            <em>Lahore · 2 nights · 2 guests</em>
+          </div>
+          <span>Confirmed</span>
+        </div>
+        <div className="ticket ticket--dim">
+          <div>
+            <strong>Northern tour</strong>
+            <em>Departing Friday · 6 seats left</em>
+          </div>
+          <span>Hold</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mock">
+      <div className="mock__bar"><i /><i /><i /></div>
+      <div className="mock__body mock__body--split">
+        <div><b /><b className="w60" /><b className="w40" /></div>
+        <div className="mock__img" />
+      </div>
+    </div>
+  );
+}
+
+function ProjectCard({ project }) {
+  const Tag = project.href ? "a" : "article";
+  const linkProps = project.href
+    ? { href: project.href, target: "_blank", rel: "noopener noreferrer" }
+    : {};
+
+  return (
+    <Tag className={`project reveal${project.href ? "" : " project--static"}`} {...linkProps}>
+      <div className={`project__thumb${project.visual === "alowaa" ? " project__stage thumb--3" : ""}${project.visual && project.visual !== "alowaa" ? " project__stage" : ""}`}>
+        {project.image ? (
+          <img className="project__shot" src={project.image} alt={project.alt} />
+        ) : (
+          <ProjectVisual id={project.visual} />
+        )}
+      </div>
+      <div className="project__info">
+        <div>
+          <p className="project__kicker">{project.kicker}</p>
+          <h3>{project.name}</h3>
+          <p>{project.summary}</p>
+          <ul className="project__points">
+            {project.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <div className="chips">
+            {project.stack.map((item) => (
+              <span className="chip" key={item}>{item}</span>
+            ))}
+          </div>
+        </div>
+        {project.href ? (
+          <span className="project__arrow"><Arrow /></span>
+        ) : null}
+      </div>
+    </Tag>
   );
 }
 
@@ -241,7 +508,7 @@ export default function Portfolio() {
               <span className="profile__badge"><i />Available for work</span>
             </div>
             <h2 className="profile__name">Zain Ul Islam Zia</h2>
-            <p className="profile__bio">A full stack developer who designs scalable backends, microservices, and production-ready products.</p>
+            <p className="profile__bio">Full stack developer and coding enthusiast — AI in the loop.</p>
             <p className="profile__meta">
               <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
               Lahore, Pakistan
@@ -249,6 +516,9 @@ export default function Portfolio() {
             <div className="profile__social">
               <a href="https://linkedin.com/in/zain-ul-islam-zia" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                 <svg viewBox="0 0 24 24" className="fill"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z" /></svg>
+              </a>
+              <a href="https://zain.is-a.dev" target="_blank" rel="noopener noreferrer" aria-label="Website">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9s1.3-6.2 3.8-9z" /></svg>
               </a>
               <a href="mailto:zainulislamzia@gmail.com" aria-label="Email">
                 <svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z" /><path d="m3 7 9 6 9-6" /></svg>
@@ -281,7 +551,7 @@ export default function Portfolio() {
               <span>Full Stack</span>
               <span className="muted">Developer</span>
             </h1>
-            <p className="lead reveal">Backend-focused software engineer with 3 years designing scalable architecture and microservices. I ship production systems with solid data layers, CI/CD, and the kind of reliability teams can trust.</p>
+            <p className="lead reveal">Backend-focused software engineer with 3+ years building REST APIs, event-driven services, and multi-tenant products. I ship fintech, SaaS, and IoT systems in Node.js, TypeScript, and Python, then run them in production.</p>
 
             <div className="stats reveal">
               <div className="stat">
@@ -314,100 +584,51 @@ export default function Portfolio() {
 
           <div className="marquee reveal" aria-hidden="true">
             <div className="marquee__track">
-              <span>Microservices</span><i>✦</i><span>Payments</span><i>✦</i><span>Real-time</span><i>✦</i><span>AWS</span><i>✦</i><span>CI/CD</span><i>✦</i><span>Kafka</span><i>✦</i>
-              <span>Microservices</span><i>✦</i><span>Payments</span><i>✦</i><span>Real-time</span><i>✦</i><span>AWS</span><i>✦</i><span>CI/CD</span><i>✦</i><span>Kafka</span><i>✦</i>
+              <span>FastAPI</span><i>✦</i><span>Kafka</span><i>✦</i><span>Multi-tenant</span><i>✦</i><span>Payments</span><i>✦</i><span>Computer vision</span><i>✦</i><span>Docker</span><i>✦</i><span>CI/CD</span><i>✦</i>
+              <span>FastAPI</span><i>✦</i><span>Kafka</span><i>✦</i><span>Multi-tenant</span><i>✦</i><span>Payments</span><i>✦</i><span>Computer vision</span><i>✦</i><span>Docker</span><i>✦</i><span>CI/CD</span><i>✦</i>
             </div>
           </div>
 
           <section id="projects" className="section">
-            <h2 className="display display--md reveal"><span>Recent</span> <span className="muted">Projects</span></h2>
+            <h2 className="display display--md reveal"><span>Selected</span> <span className="muted">Work</span></h2>
             <div className="projects">
-              <a href="https://dexremit.com" target="_blank" rel="noopener noreferrer" className="project reveal">
-                <div className="project__thumb">
-                  <img className="project__shot" src="/projects/dexremit.jpg" alt="DEX Remit homepage" />
-                </div>
-                <div className="project__info">
-                  <div>
-                    <h3>DEX Remit</h3>
-                    <p>Cross-border money transfer · Banking &amp; payment APIs</p>
-                  </div>
-                  <span className="project__arrow"><Arrow /></span>
-                </div>
-              </a>
-              <a href="https://ownmdm.com/" target="_blank" rel="noopener noreferrer" className="project reveal">
-                <div className="project__thumb">
-                  <img className="project__shot" src="/projects/ownmdm.jpg" alt="ownMDM homepage" />
-                </div>
-                <div className="project__info">
-                  <div>
-                    <h3>ownMDM</h3>
-                    <p>Self-hosted Mac management · Munki, admin console, self-service</p>
-                  </div>
-                  <span className="project__arrow"><Arrow /></span>
-                </div>
-              </a>
-              <a href="https://foori.pk/" target="_blank" rel="noopener noreferrer" className="project reveal">
-                <div className="project__thumb">
-                  <img className="project__shot" src="/projects/foori.jpg" alt="Foori homepage" />
-                </div>
-                <div className="project__info">
-                  <div>
-                    <h3>Foori</h3>
-                    <p>Multi-tenant food ordering · React, Next.js, Kafka</p>
-                  </div>
-                  <span className="project__arrow"><Arrow /></span>
-                </div>
-              </a>
-              <a href="https://www.linkedin.com/company/alowaa" target="_blank" rel="noopener noreferrer" className="project reveal">
-                <div className="project__thumb thumb--3">
-                  <div className="mock">
-                    <div className="mock__bar"><i /><i /><i /></div>
-                    <div className="mock__body mock__body--split"><div><b /><b className="w60" /><b className="w40" /></div><div className="mock__img" /></div>
-                  </div>
-                </div>
-                <div className="project__info">
-                  <div>
-                    <h3>Alowaa</h3>
-                    <p>Events &amp; social platform · MERN, Stripe, Firebase</p>
-                  </div>
-                  <span className="project__arrow"><Arrow /></span>
-                </div>
-              </a>
+              {PROJECTS.map((project) => (
+                <ProjectCard key={project.name} project={project} />
+              ))}
             </div>
           </section>
 
           <section id="experience" className="section">
             <h2 className="display display--md reveal"><span>3 Years of</span> <span className="muted">Experience</span></h2>
             <div className="list">
-              <a href="https://devsoul.net/" target="_blank" rel="noopener noreferrer" className="row reveal">
-                <div className="row__main">
-                  <h3>Full Stack Developer · Devsoul Technologies</h3>
-                  <p>Lead developer on the company product. Designed the database layer, ran production on AWS EC2 with PM2 and Nginx, and shipped releases through GitHub Actions.</p>
-                  <span className="row__site">devsoul.net</span>
-                </div>
-                <span className="row__date">Oct 2023 — Present</span>
-              </a>
-              <a href="https://ownmdm.com/" target="_blank" rel="noopener noreferrer" className="row reveal">
-                <div className="row__main">
-                  <h3>Full Stack Developer · ownMDM</h3>
-                  <p>Self-hosted Mac management built on Munki: admin console, self-service app store, helpdesk, and device monitoring on a server you own.</p>
-                  <span className="row__site">ownmdm.com</span>
-                </div>
-                <span className="row__date">Present</span>
-              </a>
-              <a href="https://foori.pk/" target="_blank" rel="noopener noreferrer" className="row reveal">
-                <div className="row__main">
-                  <h3>Full Stack Developer · Foori</h3>
-                  <p>Multi-tenant food ordering with real-time sync on Sockets, Redis, and Kafka, plus a React and Next.js ordering experience.</p>
-                  <span className="row__site">foori.pk</span>
-                </div>
-                <span className="row__date">Sep 2025 — Present</span>
-              </a>
+              {ROLES.map((role) => (
+                <a key={role.title} href={role.href} target="_blank" rel="noopener noreferrer" className="row reveal">
+                  <div className="row__main">
+                    <div className="row__title">
+                      <h3>{role.title}</h3>
+                      <span className="chip chip--accent">{role.badge}</span>
+                    </div>
+                    <p>{role.text}</p>
+                    <div className="chips">
+                      {role.tags.map((tag) => (
+                        <span className="chip" key={tag}>{tag}</span>
+                      ))}
+                    </div>
+                    <span className="row__site">{role.site}</span>
+                  </div>
+                  <span className="row__date">{role.date}</span>
+                </a>
+              ))}
             </div>
           </section>
 
           <section id="tools" className="section">
             <h2 className="display display--md reveal"><span>Core</span> <span className="muted">Skills</span></h2>
+            <div className="pills reveal">
+              {FOCUS.map((item) => (
+                <span className="pill" key={item}>{item}</span>
+              ))}
+            </div>
             <div className="skill-groups">
               {SKILL_GROUPS.map((group) => (
                 <div className="skill-group" key={group.title}>
@@ -416,11 +637,7 @@ export default function Portfolio() {
                     {group.items.map((tool) => (
                       <div className="tool reveal" key={tool.name}>
                         <span className="tool__icon" style={{ "--c": tool.color }}>
-                          <img
-                            src={tool.src || `https://cdn.simpleicons.org/${tool.icon}`}
-                            alt=""
-                            loading="lazy"
-                          />
+                          <BrandIcon tool={tool} />
                         </span>
                         <div>
                           <h3>{tool.name}</h3>
@@ -439,12 +656,12 @@ export default function Portfolio() {
             <div className="list">
               <article className="post reveal">
                 <h3>Bachelor&apos;s in Computer Science</h3>
-                <p>University of the Punjab.</p>
+                <p>University of the Punjab. Final year project: a tour and hotel reservation system with live availability, secure payments, and notifications.</p>
                 <span className="post__meta">2020 — 2024 · CGPA 3.22 / 4.00</span>
               </article>
               <article className="post reveal">
                 <h3>Multi-Project Maestro</h3>
-                <p>Recognized for running several projects at once while keeping code quality high and delivery timelines consistent.</p>
+                <p>Devsoul Technologies — recognized for delivering several projects in parallel while keeping the code quality high.</p>
                 <span className="post__meta">Award</span>
               </article>
             </div>

@@ -18,7 +18,7 @@ const poppins = Poppins({
 export const metadata = {
   title: "Zain Ul Islam Zia — Full Stack Developer",
   description:
-    "Zain Ul Islam Zia — Full stack developer and backend-focused software engineer building scalable, production-ready systems.",
+    "Zain Ul Islam Zia — backend-focused full stack developer in Lahore. Node.js, TypeScript, Python, and FastAPI for fintech, SaaS, IoT, and multi-tenant products.",
 };
 
 export const viewport = {
